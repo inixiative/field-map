@@ -138,6 +138,11 @@ the physical database, and both are sparse: absent means the Prisma name is the 
 Resolve them rather than open-coding `?? name`; a missed fallback fails silently (an unmapped enum
 member selects zero rows instead of erroring).
 
+For in-memory composite keys built from schema names (resources, actions, fields, paths) that may
+contain `:` or `.`, use `separatedKey(...parts)` and `separatedKeyParts(key)` (backed by
+`KEY_SEPARATOR`, `'\u0000'`; nullish parts normalize to `''`). Intended for schema identifiers —
+arbitrary user/row data that may contain NUL bytes should be JSON-encoded first.
+
 ```ts
 import { columnName, hasColumn, isEnumField, storedValue, tableName, type DbIdentifier, type DbValue } from '@inixiative/field-map';
 

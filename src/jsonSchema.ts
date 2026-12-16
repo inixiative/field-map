@@ -202,7 +202,10 @@ const claimName = (name: string, build: Build, node: JsonSchema): string => {
 
 const registerEnum = (name: string, values: readonly string[], build: Build): void => {
   const existing = own(build.enums, name);
-  if (existing && existing.join('\u0000') !== values.join('\u0000'))
+  if (
+    existing &&
+    (existing.length !== values.length || existing.some((value, index) => value !== values[index]))
+  )
     throw new Error(`fieldMapFromJsonSchema: enum '${name}' is declared with two value sets`);
   putOwn(build.enums, name, values);
 };

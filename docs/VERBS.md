@@ -31,11 +31,13 @@ field-map record is read through `own` only.
 | parse | `parseTagClasses` | The `@tagClass(key: value)` annotations in a `///` doc comment, grouped by tag class. |
 | convert | `fieldMapFromJsonSchema` | A field map read from a JSON Schema (zod's `z.toJSONSchema`, or an OpenAPI component schema with its `document`). |
 | write | `fieldMapModuleSource` | The text of a module holding a field map `as const satisfies FieldMap`, its type, and extra exports. |
+| key | `separatedKey` | One composite map/set key from schema name parts (resources, actions, fields, paths), nullish parts as `''` (using `KEY_SEPARATOR`). |
+| split | `separatedKeyParts` | The component parts of a key built by `separatedKey`. |
 
 Types: `FieldMap`, `FieldMapDraft` (and the generic `Draft`, the writable form of a readonly map type), `ModelEntry`, `FieldEntry`, `ScalarField`, `EnumField`,
 `RelationField`, `IndexEntry`, `IndexKind`, `Annotations`, `AnnoValue`, `FieldDefault`,
 `FieldDefaultValue`, `DbIdentifier`, `DbValue`, `Identifier`, `RelationInfo`, `ScalarType`
-(and the const `SCALAR_TYPES`), `JsonSchema`, `JsonSchemaNode`, `FieldMapFromJsonSchemaOptions`,
+(and the consts `SCALAR_TYPES`, `KEY_SEPARATOR`), `JsonSchema`, `JsonSchemaNode`, `FieldMapFromJsonSchemaOptions`,
 `FieldMapModuleOptions`.
 
 Path types (compile time; over a map typed only as `FieldMap`, each is `string`): `ModelNameOf`,
@@ -63,4 +65,5 @@ generated client and writes `fieldMapModuleSource` with `unsupportedColumns` bes
 | Verb | Only in | Note |
 | --- | --- | --- |
 | read a field-map record (own-property) | `src/own.ts` | everything else calls `own` / `modelOf` / `fieldOf` |
+| compose a separated key (`\u0000`) | `src/separatedKey.ts` | raw `\u0000` appears nowhere else in `src/` |
 | finish a Prisma read (sort, enums, Unsupported, scalar check) | `src/prisma/read.ts` | `finishPrismaRead`, shared by both readers |

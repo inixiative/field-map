@@ -28,6 +28,7 @@ export type {
   ScalarPath,
 } from './paths';
 export { relationForeignKey, relationsOf } from './relations';
+export { KEY_SEPARATOR, separatedKey, separatedKeyParts } from './separatedKey';
 export {
   type Annotations,
   type AnnoValue,

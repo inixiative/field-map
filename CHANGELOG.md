@@ -1,3 +1,11 @@
+## 0.1.3 — KEY_SEPARATOR, separatedKey and separatedKeyParts
+
+Adds `KEY_SEPARATOR` (`'\u0000'`), `separatedKey(...parts)`, and `separatedKeyParts(key)` so
+in-memory composite keys built from schema name parts (resources, actions, fields, paths) share one
+helper and one separator instead of hand-rolling raw `\u0000` string interpolation across `field-map`,
+`json-rules`, and `permissions`. Nullish parts normalize to `''`; arbitrary row data that may
+contain NUL bytes still goes through a row-key encoding first.
+
 ## 0.1.2 — isUnique on scalar and enum fields, and uniqueKeysOf
 
 A field-level `@unique` now sets `isUnique: true` on its scalar or enum field. Both Prisma readers
