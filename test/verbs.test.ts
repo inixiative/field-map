@@ -43,4 +43,11 @@ describe('verbs', () => {
       [...Object.keys(api), ...Object.keys(prisma)].filter((name) => /^get[A-Z]/.test(name)),
     ).toEqual([]);
   });
+
+  test('raw NUL separator lives in separatedKey.ts only', () => {
+    const offenders = walk(join(ROOT, 'src'))
+      .filter((file) => file !== 'src/separatedKey.ts' && /\\u0000/.test(code(file)))
+      .sort();
+    expect(offenders).toEqual([]);
+  });
 });
