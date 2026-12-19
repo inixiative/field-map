@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'bun:test';
-import { fieldAtPath, fieldOf, modelOf, own, relationTarget, relationTargetOf } from '../src/index';
+import {
+  fieldAtPath,
+  fieldOf,
+  hasModelColumn,
+  hasToOneRelation,
+  modelOf,
+  own,
+  relationTarget,
+  relationTargetOf,
+} from '../src/index';
 import { prismaMap } from './fixtures/templateMap';
 
 describe('own, modelOf, fieldOf: own properties only', () => {
@@ -43,6 +52,17 @@ describe('fieldAtPath: the field a dotted path ends on', () => {
     );
     expect(relationTarget(prismaMap, 'OrganizationUser', 'id')).toBeNull();
     expect(relationTargetOf({ kind: 'scalar', type: 'String' })).toBeNull();
+  });
+
+  it('hasToOneRelation and hasModelColumn check own fields on a model', () => {
+    expect(hasToOneRelation(prismaMap, 'OrganizationUser', 'organization')).toBe(true);
+    expect(hasToOneRelation(prismaMap, 'OrganizationUser', 'tokens')).toBe(false);
+    expect(hasToOneRelation(prismaMap, 'OrganizationUser', 'id')).toBe(false);
+    expect(hasToOneRelation(prismaMap, 'OrganizationUser', 'toString')).toBe(false);
+    expect(hasModelColumn(prismaMap, 'OrganizationUser', 'id')).toBe(true);
+    expect(hasModelColumn(prismaMap, 'OrganizationUser', 'role')).toBe(true);
+    expect(hasModelColumn(prismaMap, 'OrganizationUser', 'organization')).toBe(false);
+    expect(hasModelColumn(prismaMap, 'OrganizationUser', 'toString')).toBe(false);
   });
 });
 

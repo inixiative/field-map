@@ -1,3 +1,4 @@
+import { hasColumn } from './identifiers';
 import { fieldOf, modelOf } from './own';
 import type { FieldEntry, FieldMap } from './types';
 
@@ -30,6 +31,18 @@ export const fieldAtPath = (
     at = next;
   }
   return undefined;
+};
+
+/** Whether `model` declares a to-one relation named `field`. */
+export const hasToOneRelation = (map: FieldMap, model: string, field: string): boolean => {
+  const entry = fieldOf(map, model, field);
+  return Boolean(entry && entry.kind === 'object' && !entry.isList);
+};
+
+/** Whether `model` declares a scalar or enum column named `field`. */
+export const hasModelColumn = (map: FieldMap, model: string, field: string): boolean => {
+  const entry = fieldOf(map, model, field);
+  return Boolean(entry && hasColumn(entry));
 };
 
 /** The model a path of relations leads to; null when it doesn't end on a declared relation. */

@@ -53,4 +53,10 @@ export {
   type ScalarType,
 } from './types';
 export { uniqueKeysOf } from './uniqueKeys';
-export { fieldAtPath, relationTarget, relationTargetOf } from './walk';
+export {
+  fieldAtPath,
+  hasModelColumn,
+  hasToOneRelation,
+  relationTarget,
+  relationTargetOf,
+} from './walk';

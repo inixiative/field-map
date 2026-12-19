@@ -27,6 +27,8 @@ field-map record is read through `own` only.
 | narrow | `isScalarField` | Whether a field is a scalar. |
 | narrow | `isEnumField` | Whether a field is an enum. |
 | narrow | `hasColumn` | Whether a field has a column (scalar or enum). |
+| check | `hasModelColumn` | Whether a model declares a scalar or enum column with this name. |
+| check | `hasToOneRelation` | Whether a model declares a to-one relation with this name. |
 | narrow | `isScalarType` | Whether a type name is one of `SCALAR_TYPES`. |
 | parse | `parseTagClasses` | The `@tagClass(key: value)` annotations in a `///` doc comment, grouped by tag class. |
 | convert | `fieldMapFromJsonSchema` | A field map read from a JSON Schema (zod's `z.toJSONSchema`, or an OpenAPI component schema with its `document`). |

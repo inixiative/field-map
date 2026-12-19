@@ -1,3 +1,9 @@
+## 0.2.0 — hasToOneRelation and hasModelColumn
+
+Adds `hasToOneRelation(map, model, field)` and `hasModelColumn(map, model, field)` so callers can
+check whether a model declares a to-one relation or a scalar/enum column without open-coding
+`fieldOf` + `kind`/`isList`/`hasColumn` checks.
+
 ## 0.1.3 — KEY_SEPARATOR, separatedKey and separatedKeyParts
 
 Adds `KEY_SEPARATOR` (`'\u0000'`), `separatedKey(...parts)`, and `separatedKeyParts(key)` so
