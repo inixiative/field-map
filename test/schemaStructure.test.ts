@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 import { parseSchemaStructure } from '../src/prisma/v7/schemaStructure';
+import type { IndexEntry } from '../src/types';
 
 describe('parseSchemaStructure', () => {
   it('binds a /// annotation to the field directly below it', () => {
@@ -114,6 +115,62 @@ model Post {
     expect(parseSchemaStructure(schema).get('Post')?.indexes).toEqual([
       { kind: 'index', fields: ['email', 'name'] },
     ]);
+  });
+
+  it('reads only the top-level arguments of an index, after stripping a trailing comment', () => {
+    const cases: [string, IndexEntry][] = [
+      [
+        '@@index([lane, attempts, id]) // backs the drain fetch: "this lane, oldest first"',
+        { kind: 'index', fields: ['lane', 'attempts', 'id'] },
+      ],
+      [
+        '@@index([email(ops: raw("gin_trgm_ops"))], type: Gin) // trigram search',
+        { kind: 'index', fields: ['email'], type: 'Gin', ops: { email: 'gin_trgm_ops' } },
+      ],
+      ['@@index([email]) // (was type: Hash)', { kind: 'index', fields: ['email'] }],
+      [
+        '@@index([email(ops: raw ("gin_trgm_ops"))], type: Gin)',
+        { kind: 'index', fields: ['email'], type: 'Gin', ops: { email: 'gin_trgm_ops' } },
+      ],
+      [
+        '@@index([email(ops : raw("gin_trgm_ops"))], type : Gin)',
+        { kind: 'index', fields: ['email'], type: 'Gin', ops: { email: 'gin_trgm_ops' } },
+      ],
+      [
+        '@@index([email(ops: raw("a\\"b")), name], type: Gist)',
+        { kind: 'index', fields: ['email', 'name'], type: 'Gist', ops: { email: 'a"b' } },
+      ],
+      [
+        '@@index([email(ops: raw("a]b")), name(ops: raw("c)d"))], type: Gist)',
+        {
+          kind: 'index',
+          fields: ['email', 'name'],
+          type: 'Gist',
+          ops: { email: 'a]b', name: 'c)d' },
+        },
+      ],
+      [
+        '@@index([email(ops: raw("gin_trgm_ops"))], where: { type: null, kind: "a, b" }, type: Gin)',
+        { kind: 'index', fields: ['email'], type: 'Gin', ops: { email: 'gin_trgm_ops' } },
+      ],
+      [
+        '@@index([email], map: "by type: Hash")',
+        { kind: 'index', fields: ['email'], name: 'by type: Hash' },
+      ],
+      [
+        `@@index(where: raw("tags[1] = 'x'"), fields: [email(ops: raw("gin_trgm_ops"))], type: Gin)`,
+        { kind: 'index', fields: ['email'], type: 'Gin', ops: { email: 'gin_trgm_ops' } },
+      ],
+      [
+        '@@index(map: "idx[1]", fields: [email])',
+        { kind: 'index', fields: ['email'], name: 'idx[1]' },
+      ],
+      ['@@unique([email], where: { name: "x" })', { kind: 'unique', fields: ['email'] }],
+    ];
+    for (const [line, expected] of cases) {
+      const schema = `model M {\n  id String @id\n  ${line}\n}\n`;
+      expect([line, parseSchemaStructure(schema).get('M')?.indexes]).toEqual([line, [expected]]);
+    }
   });
 
   it('handles @@id and @@fulltext index kinds', () => {

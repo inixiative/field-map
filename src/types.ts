@@ -126,7 +126,7 @@ export type FieldEntry = ScalarField | EnumField | RelationField;
 
 export type IndexKind = 'index' | 'unique' | 'id' | 'fulltext';
 
-/** Prisma's index access methods (`type:`), PostgreSQL only. */
+/** Prisma's index access methods (`type:`). */
 export type IndexType = 'BTree' | 'Hash' | 'Gist' | 'Gin' | 'SpGist' | 'Brin';
 
 export type IndexEntry = {

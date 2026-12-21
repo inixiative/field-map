@@ -39,7 +39,7 @@ const trimCr = (s: string): string => (s.endsWith('\r') ? s.slice(0, -1) : s);
  * A blanket `\\(.) -> $1` drops meaning: `@map("a\\nb")` is a newline to Prisma,
  * not the letter `n`.
  */
-const decodeEscapes = (value: string): string =>
+export const decodeEscapes = (value: string): string =>
   value.replace(/\\(u[0-9a-fA-F]{4}|.)/g, (_, esc: string) => {
     if (esc[0] === 'u') return String.fromCharCode(Number.parseInt(esc.slice(1), 16));
     const named: Record<string, string> = {
@@ -74,7 +74,7 @@ export const matchModelMapAttribute = (line: string): string | undefined => {
   return raw === undefined ? undefined : decodeEscapes(raw);
 };
 
-const balancedArgument = (text: string, open: number): string | undefined => {
+export const balancedArgument = (text: string, open: number): string | undefined => {
   let depth = 0;
   let inString = false;
   for (let i = open; i < text.length; i++) {
@@ -85,8 +85,8 @@ const balancedArgument = (text: string, open: number): string | undefined => {
       continue;
     }
     if (ch === '"') inString = true;
-    else if (ch === '(' || ch === '[') depth++;
-    else if (ch === ')' || ch === ']') {
+    else if (ch === '(' || ch === '[' || ch === '{') depth++;
+    else if (ch === ')' || ch === ']' || ch === '}') {
       depth--;
       if (depth === 0) return text.slice(open + 1, i);
     }
@@ -94,7 +94,7 @@ const balancedArgument = (text: string, open: number): string | undefined => {
   return undefined;
 };
 
-const splitTopLevel = (list: string): string[] => {
+export const splitTopLevel = (list: string): string[] => {
   const items: string[] = [];
   let depth = 0;
   let inString = false;
@@ -107,8 +107,8 @@ const splitTopLevel = (list: string): string[] => {
       continue;
     }
     if (ch === '"') inString = true;
-    else if (ch === '(' || ch === '[') depth++;
-    else if (ch === ')' || ch === ']') depth--;
+    else if (ch === '(' || ch === '[' || ch === '{') depth++;
+    else if (ch === ')' || ch === ']' || ch === '}') depth--;
     else if (ch === ',' && depth === 0) {
       items.push(list.slice(start, i).trim());
       start = i + 1;
