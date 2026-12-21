@@ -4,8 +4,13 @@ An `IndexEntry` now carries an explicit `type:` (`BTree`, `Hash`, `Gist`, `Gin`,
 `type`, and each column's operator class as `ops`, keyed by field: a `raw("…")` value unwrapped, or
 Prisma's named class (`JsonbPathOps`). Both Prisma readers set them. New type: `IndexType`.
 
-Fix: a column whose modifiers hold a comma (`email(sort: Desc, length: 10)`) was read as two columns
-(`email`, `length`). Columns now split only on commas outside parentheses.
+Fixes, read at the top level of the index's arguments after stripping a trailing comment:
+- An index line ending in a `//` comment was dropped (or the comment read as arguments). A
+  regenerated map now lists those indexes; template, Kingdom, Tribe and veil-td each gain
+  `JobOutbox`'s.
+- A column whose modifiers hold a comma (`email(sort: Desc, length: 10)`) was read as two columns.
+- A `name:`, `map:` or `type:`, or a bracket, inside a string, a `where:` or a column's modifiers was
+  taken for the index's own.
 
 Why: an index's method and operator class say what queries it serves. Template's trigram search
 kept a hand list of the 25 columns with a `gin_trgm_ops` GIN index, and its attribute check re-read
