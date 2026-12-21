@@ -1,5 +1,5 @@
 import { parseTagClasses } from '../../annotations';
-import type { Annotations, IndexEntry, IndexKind } from '../../types';
+import type { Annotations, IndexEntry, IndexKind, IndexType } from '../../types';
 
 /**
  * Per-model structure carried by `///` doc comments: model-level annotations,
@@ -23,15 +23,44 @@ const INDEX_KINDS: Record<string, IndexKind> = {
 const docText = (lines: string[]): string =>
   lines.map((line) => line.replace(/^\s*\/\/\//, '').trim()).join('\n');
 
-// Pull the column names out of an index's first `[...]` arg, dropping per-field
-// modifiers like `(sort: Desc)` / `(length: 10)` — only the leading name is kept.
-const parseIndexFields = (args: string): string[] => {
+// Split on commas outside parentheses: `a(sort: Desc, length: 10), b` is two columns.
+const splitColumns = (list: string): string[] => {
+  const columns: string[] = [];
+  let depth = 0;
+  let start = 0;
+  for (let at = 0; at < list.length; at++) {
+    if (list[at] === '(') depth++;
+    if (list[at] === ')') depth--;
+    if (list[at] === ',' && depth === 0) {
+      columns.push(list.slice(start, at));
+      start = at + 1;
+    }
+  }
+  columns.push(list.slice(start));
+  return columns.map((column) => column.trim()).filter(Boolean);
+};
+
+const INDEX_TYPES = new Set<string>(['BTree', 'Hash', 'Gist', 'Gin', 'SpGist', 'Brin']);
+
+// An index's columns from its `[...]` arg, each column's `ops:` operator class, and its `type:`.
+const parseIndexColumns = (args: string): Pick<IndexEntry, 'fields' | 'ops' | 'type'> => {
   const list = args.match(/\[([^\]]*)\]/);
-  if (!list) return [];
-  return list[1]
-    .split(',')
-    .map((part) => part.trim().match(/^\w+/)?.[0] ?? '')
-    .filter(Boolean);
+  if (!list) return { fields: [] };
+  const fields: string[] = [];
+  const ops: Record<string, string> = {};
+  for (const column of splitColumns(list[1])) {
+    const field = column.match(/^\w+/)?.[0];
+    if (!field) continue;
+    fields.push(field);
+    const opsMatch = column.match(/\bops:\s*(?:raw\(\s*"([^"]*)"\s*\)|(\w+))/);
+    if (opsMatch) ops[field] = opsMatch[1] ?? opsMatch[2];
+  }
+  const type = args.match(/\btype:\s*(\w+)/)?.[1];
+  return {
+    fields,
+    ...(Object.keys(ops).length ? { ops } : {}),
+    ...(type && INDEX_TYPES.has(type) ? { type: type as IndexType } : {}),
+  };
 };
 
 /**
@@ -82,10 +111,13 @@ export const parseSchemaStructure = (schema: string): Map<string, ModelStructure
       if (indexMatch) {
         const nameMatch =
           indexMatch[2].match(/\bname:\s*"([^"]+)"/) ?? indexMatch[2].match(/\bmap:\s*"([^"]+)"/);
+        const { fields, ops, type } = parseIndexColumns(indexMatch[2]);
         const entry: IndexEntry = {
           kind: INDEX_KINDS[indexMatch[1]],
-          fields: parseIndexFields(indexMatch[2]),
+          fields,
           ...(nameMatch ? { name: nameMatch[1] } : {}),
+          ...(type ? { type } : {}),
+          ...(ops ? { ops } : {}),
           ...(anno ? { annotations: anno } : {}),
         };
         structure.indexes.push(entry);

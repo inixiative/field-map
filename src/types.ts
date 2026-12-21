@@ -126,12 +126,19 @@ export type FieldEntry = ScalarField | EnumField | RelationField;
 
 export type IndexKind = 'index' | 'unique' | 'id' | 'fulltext';
 
+/** Prisma's index access methods (`type:`), PostgreSQL only. */
+export type IndexType = 'BTree' | 'Hash' | 'Gist' | 'Gin' | 'SpGist' | 'Brin';
+
 export type IndexEntry = {
   readonly kind: IndexKind;
   /** The indexed columns, in declared order. */
   readonly fields: readonly string[];
   /** An explicit `name:` / `map:`. */
   readonly name?: string;
+  /** An explicit `type:`; absent means the database's default method. */
+  readonly type?: IndexType;
+  /** Each column's operator class (`ops:`), by field name: a `raw("…")` value unwrapped, or Prisma's named class. */
+  readonly ops?: { readonly [field: string]: string };
   readonly annotations?: Annotations;
 };
 

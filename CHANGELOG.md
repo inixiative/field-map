@@ -1,3 +1,17 @@
+## 0.3.0 — index type and operator classes
+
+An `IndexEntry` now carries an explicit `type:` (`BTree`, `Hash`, `Gist`, `Gin`, `SpGist`, `Brin`) as
+`type`, and each column's operator class as `ops`, keyed by field: a `raw("…")` value unwrapped, or
+Prisma's named class (`JsonbPathOps`). Both Prisma readers set them. New type: `IndexType`.
+
+Fix: a column whose modifiers hold a comma (`email(sort: Desc, length: 10)`) was read as two columns
+(`email`, `length`). Columns now split only on commas outside parentheses.
+
+Why: an index's method and operator class say what queries it serves. Template's trigram search
+kept a hand list of the 25 columns with a `gin_trgm_ops` GIN index, and its attribute check re-read
+the `.prisma` files with its own regex to find `type: Gin`; both restated what the schema says
+because the map dropped it.
+
 ## 0.2.0 — hasToOneRelation and hasModelColumn
 
 Adds `hasToOneRelation(map, model, field)` and `hasModelColumn(map, model, field)` so callers can

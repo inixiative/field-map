@@ -75,6 +75,47 @@ model Thing {
     expect(thing?.fields.get('other')).toBeUndefined();
   });
 
+  it("records an index's type and each column's operator class", () => {
+    const schema = `
+model User {
+  id    String @id
+  email String
+  data  Json
+  title String
+
+  @@index([email(ops: raw("gin_trgm_ops"))], type: Gin, map: "User_email_trgm_idx")
+  @@index([data(ops: JsonbPathOps), title], type: Gin)
+  @@index([title], type: Hash)
+}
+`;
+    expect(parseSchemaStructure(schema).get('User')?.indexes).toEqual([
+      {
+        kind: 'index',
+        fields: ['email'],
+        name: 'User_email_trgm_idx',
+        type: 'Gin',
+        ops: { email: 'gin_trgm_ops' },
+      },
+      { kind: 'index', fields: ['data', 'title'], type: 'Gin', ops: { data: 'JsonbPathOps' } },
+      { kind: 'index', fields: ['title'], type: 'Hash' },
+    ]);
+  });
+
+  it('keeps a column whole when its modifiers hold commas', () => {
+    const schema = `
+model Post {
+  id    String @id
+  email String
+  name  String
+
+  @@index([email(sort: Desc, length: 10), name])
+}
+`;
+    expect(parseSchemaStructure(schema).get('Post')?.indexes).toEqual([
+      { kind: 'index', fields: ['email', 'name'] },
+    ]);
+  });
+
   it('handles @@id and @@fulltext index kinds', () => {
     const schema = `
 model Pair {
