@@ -1,5 +1,6 @@
 import { parseTagClasses } from '../../annotations';
-import type { Annotations, IndexEntry, IndexKind } from '../../types';
+import type { Annotations, IndexEntry, IndexKind, IndexType } from '../../types';
+import { balancedArgument, decodeEscapes, splitTopLevel, stripLineComment } from '../schemaText';
 
 /**
  * Per-model structure carried by `///` doc comments: model-level annotations,
@@ -23,15 +24,65 @@ const INDEX_KINDS: Record<string, IndexKind> = {
 const docText = (lines: string[]): string =>
   lines.map((line) => line.replace(/^\s*\/\/\//, '').trim()).join('\n');
 
-// Pull the column names out of an index's first `[...]` arg, dropping per-field
-// modifiers like `(sort: Desc)` / `(length: 10)` — only the leading name is kept.
-const parseIndexFields = (args: string): string[] => {
-  const list = args.match(/\[([^\]]*)\]/);
-  if (!list) return [];
-  return list[1]
-    .split(',')
-    .map((part) => part.trim().match(/^\w+/)?.[0] ?? '')
-    .filter(Boolean);
+const INDEX_TYPES = new Set<string>(['BTree', 'Hash', 'Gist', 'Gin', 'SpGist', 'Brin']);
+
+// `key: value` → [key, value]; a positional argument → [undefined, argument].
+const splitArgument = (argument: string): [string | undefined, string] => {
+  const named = argument.match(/^(\w+)\s*:\s*([\s\S]*)$/);
+  return named ? [named[1], named[2].trim()] : [undefined, argument];
+};
+
+// The value of a `"…"` literal, escapes decoded. Undefined for anything else.
+const stringLiteral = (text: string): string | undefined => {
+  const quoted = text.trim().match(/^"((?:[^"\\]|\\.)*)"$/);
+  return quoted ? decodeEscapes(quoted[1]) : undefined;
+};
+
+// A column's `ops:` value: `raw("…")` unwrapped, or a named class such as `JsonbPathOps`.
+const operatorClass = (value: string): string | undefined => {
+  if (/^\w+$/.test(value) && value !== 'raw') return value;
+  if (!/^raw\s*\(/.test(value)) return undefined;
+  const inner = balancedArgument(value, value.indexOf('('));
+  return inner === undefined ? undefined : stringLiteral(inner);
+};
+
+// The arguments of an `@@index(…)`-style attribute, read at the top level only, so a `type:` or a
+// bracket inside a string, a `where:` or a column's modifiers is never taken for the index's own.
+const parseIndexArguments = (kind: IndexKind, args: string): Omit<IndexEntry, 'annotations'> => {
+  const named = new Map<string, string>();
+  let columnList: string | undefined;
+  for (const argument of splitTopLevel(args)) {
+    const [key, value] = splitArgument(argument);
+    if (key === undefined && columnList === undefined) columnList = value;
+    else if (key !== undefined) named.set(key, value);
+  }
+  const list = named.get('fields') ?? columnList;
+  const columns = list?.startsWith('[') ? splitTopLevel(balancedArgument(list, 0) ?? '') : [];
+
+  const fields: string[] = [];
+  const ops: Record<string, string> = {};
+  for (const column of columns) {
+    const field = column.match(/^\w+/)?.[0];
+    if (!field) continue;
+    fields.push(field);
+    const open = column.indexOf('(');
+    const modifiers = open === -1 ? [] : splitTopLevel(balancedArgument(column, open) ?? '');
+    for (const modifier of modifiers) {
+      const [key, value] = splitArgument(modifier);
+      const opsValue = key === 'ops' ? operatorClass(value) : undefined;
+      if (opsValue !== undefined) ops[field] = opsValue;
+    }
+  }
+
+  const name = stringLiteral(named.get('name') ?? '') ?? stringLiteral(named.get('map') ?? '');
+  const type = named.get('type');
+  return {
+    kind,
+    fields,
+    ...(name !== undefined ? { name } : {}),
+    ...(type && INDEX_TYPES.has(type) ? { type: type as IndexType } : {}),
+    ...(Object.keys(ops).length ? { ops } : {}),
+  };
 };
 
 /**
@@ -78,14 +129,12 @@ export const parseSchemaStructure = (schema: string): Map<string, ModelStructure
 
       const anno = parseTagClasses(docText(pending));
 
-      const indexMatch = line.match(/^@@(index|unique|id|fulltext)\s*\(([\s\S]*)\)\s*$/);
+      const statement = stripLineComment(line).trim();
+      const indexMatch = statement.match(/^@@(index|unique|id|fulltext)\s*\(/);
       if (indexMatch) {
-        const nameMatch =
-          indexMatch[2].match(/\bname:\s*"([^"]+)"/) ?? indexMatch[2].match(/\bmap:\s*"([^"]+)"/);
+        const args = balancedArgument(statement, statement.indexOf('(')) ?? '';
         const entry: IndexEntry = {
-          kind: INDEX_KINDS[indexMatch[1]],
-          fields: parseIndexFields(indexMatch[2]),
-          ...(nameMatch ? { name: nameMatch[1] } : {}),
+          ...parseIndexArguments(INDEX_KINDS[indexMatch[1]], args),
           ...(anno ? { annotations: anno } : {}),
         };
         structure.indexes.push(entry);

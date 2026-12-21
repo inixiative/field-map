@@ -44,6 +44,7 @@ export {
   type Identifier,
   type IndexEntry,
   type IndexKind,
+  type IndexType,
   isScalarType,
   type ModelEntry,
   type RelationField,

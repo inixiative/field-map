@@ -37,7 +37,7 @@ field-map record is read through `own` only.
 | split | `separatedKeyParts` | The component parts of a key built by `separatedKey`. |
 
 Types: `FieldMap`, `FieldMapDraft` (and the generic `Draft`, the writable form of a readonly map type), `ModelEntry`, `FieldEntry`, `ScalarField`, `EnumField`,
-`RelationField`, `IndexEntry`, `IndexKind`, `Annotations`, `AnnoValue`, `FieldDefault`,
+`RelationField`, `IndexEntry`, `IndexKind`, `IndexType`, `Annotations`, `AnnoValue`, `FieldDefault`,
 `FieldDefaultValue`, `DbIdentifier`, `DbValue`, `Identifier`, `RelationInfo`, `ScalarType`
 (and the consts `SCALAR_TYPES`, `KEY_SEPARATOR`), `JsonSchema`, `JsonSchemaNode`, `FieldMapFromJsonSchemaOptions`,
 `FieldMapModuleOptions`.
