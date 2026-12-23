@@ -148,7 +148,27 @@ parseTagClasses('@permissions(down: [user]) @order(by: title, limit: 20)');
 ```
 
 - **Value coercion:** `true` and `false` parse as booleans, numeric tokens as numbers, `"quoted"` or bare words as strings, and `[a, b]` as arrays. Multiple tag classes may share one line; later keys in the same tag class overwrite earlier ones.
-- **Binding rules:** A contiguous `///` block binds to the model, field, or index directly below it. A blank line or a plain `//` comment breaks the binding. Consumers decide what each tag class means.
+- **Binding rules:** A contiguous `///` block binds to the model, field, or index directly below it. A blank line or a plain `//` comment breaks the binding. Consumers decide what each tag class means, except `@json`, below.
+
+### What a Json column holds: `@json`
+
+`Json` says nothing about what is inside, so a reader has to allow for anything: "contains 'Payroll'" has to look for text and for a list member, and the second half of that can't use an index. A tag settles it:
+
+```prisma
+model Setting {
+  id     String @id
+  key    String
+  /// @json(type: "String[]")
+  topics Json?
+  /// @json(typeBy: key)
+  value  Json?
+}
+```
+
+- **`type`** names what every row holds: `String`, `Boolean`, `Int` or `Float`, or a list of one (`"String[]"`).
+- **`typeBy`** names the column of the same model that decides it, for a column that holds different types in different rows. The app knows which type each key means.
+
+`jsonTagOf(field)` returns `{ type: 'String', isList: true }`, `{ typeBy: 'key' }`, or `null` without the tag; `parseJsonType('String[]')` reads one name. A malformed tag, or a `typeBy` that names no other column, stops the map from being generated.
 
 ## Compile-time model and path types
 

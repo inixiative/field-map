@@ -26,7 +26,8 @@ export type DbValue = string & { readonly [dbBrand]: 'value' };
 export type AnnoValue = string | number | boolean | readonly (string | number | boolean)[];
 
 /** Parsed annotations, grouped by tag class: `@tree(parent: true)` → `{ tree: { parent: true } }`.
- *  The map only records the bag; consumers decide what a tag class means. */
+ *  The map only records the bag; consumers decide what a tag class means, except `@json`, which
+ *  describes the column itself (`jsonTagOf`). */
 export type Annotations = { readonly [tagClass: string]: { readonly [key: string]: AnnoValue } };
 
 // ─── Defaults ─────────────────────────────────────────────────────────────────
