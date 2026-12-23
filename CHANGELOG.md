@@ -1,9 +1,9 @@
 ## 0.4.0 — what a Json column holds
 
 `/// @json(type: "String[]")` says what a Json column holds, and `/// @json(typeBy: key)` names the
-column that decides it. `jsonTagOf(field)` reads the tag and `parseJsonType(name)` a type's name; the
+column that decides it. `jsonTagOf(field)` reads the tag, `parseJsonType(name)` a type's name, and `isJsonTypeName(name)` checks one; the
 Prisma readers refuse a malformed tag. `ScalarPath` allows no sub-path into a column whose type is
-declared. New types: `JsonTag`, `JsonType`, `JsonTypeName`, `JsonValueType`.
+declared. New types: `JsonTag`, `JsonType`, `JsonTypeName`, `JsonScalarType`.
 
 Why: a rule on a Json column had to look for text and for a list member at once, which no index
 serves. The tag lives here, not in json-rules, so that every library reading the map gets one answer.

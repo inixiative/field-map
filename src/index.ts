@@ -15,11 +15,11 @@ export {
   type JsonSchemaNode,
 } from './jsonSchema';
 export {
-  JSON_VALUE_TYPES,
+  isJsonTypeName,
+  type JsonScalarType,
   type JsonTag,
   type JsonType,
   type JsonTypeName,
-  type JsonValueType,
   jsonTagOf,
   parseJsonType,
 } from './jsonType';

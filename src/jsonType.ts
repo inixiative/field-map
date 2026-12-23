@@ -1,33 +1,38 @@
-import { hasColumn, isScalarField } from './identifiers';
+import { isScalarField } from './identifiers';
 import { fieldOf } from './own';
 import type { FieldEntry, FieldMap } from './types';
+import { hasModelColumn } from './walk';
 
 /** The types a value inside JSON has: JSON itself knows strings, numbers and booleans. */
-export const JSON_VALUE_TYPES = ['String', 'Boolean', 'Int', 'Float'] as const;
+const JSON_SCALAR_TYPES = ['String', 'Boolean', 'Int', 'Float'] as const;
 
-export type JsonValueType = (typeof JSON_VALUE_TYPES)[number];
+export type JsonScalarType = (typeof JSON_SCALAR_TYPES)[number];
 
 /** A type as `@json(type: ...)` names it: `String`, or `String[]` for a list. */
-export type JsonTypeName = JsonValueType | `${JsonValueType}[]`;
+export type JsonTypeName = JsonScalarType | `${JsonScalarType}[]`;
 
 /** What a Json value holds: one value, or a list of them. */
-export type JsonType = { readonly type: JsonValueType; readonly isList: boolean };
+export type JsonType = { readonly type: JsonScalarType; readonly isList: boolean };
 
 /** What a Json column's `@json` tag says: its type, or the column of its model that decides it. */
 export type JsonTag = JsonType | { readonly typeBy: string };
 
-const isJsonValueType = (type: string): type is JsonValueType =>
-  (JSON_VALUE_TYPES as readonly string[]).includes(type);
+const LIST = '[]';
+
+const scalarName = (name: string): string =>
+  name.endsWith(LIST) ? name.slice(0, -LIST.length) : name;
+
+/** Whether a name is a type JSON holds: `String`, or `String[]`. */
+export const isJsonTypeName = (name: unknown): name is JsonTypeName =>
+  typeof name === 'string' && (JSON_SCALAR_TYPES as readonly string[]).includes(scalarName(name));
 
 /** The type a name such as `String[]` stands for. */
 export const parseJsonType = (name: string): JsonType => {
-  const isList = name.endsWith('[]');
-  const type = isList ? name.slice(0, -2) : name;
-  if (!isJsonValueType(type))
+  if (!isJsonTypeName(name))
     throw new Error(
-      `'${name}' is not a type JSON holds: use ${JSON_VALUE_TYPES.join(', ')}, or a list of one ('String[]')`,
+      `'${name}' is not a type JSON holds: use ${JSON_SCALAR_TYPES.join(', ')}, or a list of one ('String[]')`,
     );
-  return { type, isList };
+  return { type: scalarName(name) as JsonScalarType, isList: name.endsWith(LIST) };
 };
 
 /**
@@ -61,7 +66,6 @@ export const assertJsonTag = (map: FieldMap, modelName: string, fieldName: strin
     fail((error as Error).message);
   }
   if (!tag || !('typeBy' in tag)) return;
-  const column = fieldOf(map, modelName, tag.typeBy);
-  if (tag.typeBy === fieldName || !column || !hasColumn(column))
+  if (tag.typeBy === fieldName || !hasModelColumn(map, modelName, tag.typeBy))
     fail(`@json(typeBy: ${tag.typeBy}) names no other column of ${modelName}`);
 };

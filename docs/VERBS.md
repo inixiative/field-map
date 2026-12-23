@@ -33,6 +33,7 @@ field-map record is read through `own` only.
 | parse | `parseTagClasses` | The `@tagClass(key: value)` annotations in a `///` doc comment, grouped by tag class. |
 | read | `jsonTagOf` | What a Json column's `@json` tag says it holds: its type, or the column that decides it; null without the tag. |
 | parse | `parseJsonType` | The type a name such as `String[]` stands for. |
+| check | `isJsonTypeName` | Whether a name is a type JSON holds: `String`, or `String[]`. |
 | convert | `fieldMapFromJsonSchema` | A field map read from a JSON Schema (zod's `z.toJSONSchema`, or an OpenAPI component schema with its `document`). |
 | write | `fieldMapModuleSource` | The text of a module holding a field map `as const satisfies FieldMap`, its type, and extra exports. |
 | key | `separatedKey` | One composite map/set key from schema name parts (resources, actions, fields, paths), nullish parts as `''` (using `KEY_SEPARATOR`). |
@@ -41,8 +42,8 @@ field-map record is read through `own` only.
 Types: `FieldMap`, `FieldMapDraft` (and the generic `Draft`, the writable form of a readonly map type), `ModelEntry`, `FieldEntry`, `ScalarField`, `EnumField`,
 `RelationField`, `IndexEntry`, `IndexKind`, `IndexType`, `Annotations`, `AnnoValue`, `FieldDefault`,
 `FieldDefaultValue`, `DbIdentifier`, `DbValue`, `Identifier`, `RelationInfo`, `ScalarType`
-(and the consts `SCALAR_TYPES`, `KEY_SEPARATOR`, `JSON_VALUE_TYPES`), `JsonTag`, `JsonType`, `JsonTypeName`,
-`JsonValueType`, `JsonSchema`, `JsonSchemaNode`, `FieldMapFromJsonSchemaOptions`,
+(and the consts `SCALAR_TYPES`, `KEY_SEPARATOR`), `JsonTag`, `JsonType`, `JsonTypeName`,
+`JsonScalarType`, `JsonSchema`, `JsonSchemaNode`, `FieldMapFromJsonSchemaOptions`,
 `FieldMapModuleOptions`.
 
 Path types (compile time; over a map typed only as `FieldMap`, each is `string`): `ModelNameOf`,

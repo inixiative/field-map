@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { jsonTagOf, parseJsonType } from '../src/index';
+import { isJsonTypeName, jsonTagOf, parseJsonType } from '../src/index';
 import { readPrismaSchema } from '../src/prisma/index';
 
 const settingWith = (tag: string, field = 'value Json?') =>
@@ -52,6 +52,9 @@ describe('@json: what a Json column holds', () => {
 
   test('parseJsonType reads the names an app gives per key', () => {
     expect(parseJsonType('Boolean')).toEqual({ type: 'Boolean', isList: false });
+    expect(['Int', 'Int[]', 'Int[][]', '[]', 'Json', 'toString', null].map(isJsonTypeName)).toEqual(
+      [true, true, false, false, false, false, false],
+    );
     expect(() => parseJsonType('Json')).toThrow('is not a type JSON holds');
   });
 });
