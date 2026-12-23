@@ -35,6 +35,10 @@ export const parseJsonType = (name: string): JsonType => {
   return { type: scalarName(name) as JsonScalarType, isList: name.endsWith(LIST) };
 };
 
+/** The name `parseJsonType` reads as this type. */
+export const formatJsonType = ({ type, isList }: JsonType): JsonTypeName =>
+  isList ? `${type}${LIST}` : type;
+
 /**
  * What a column's `/// @json(type: "String[]")` or `/// @json(typeBy: key)` says it holds; null
  * without the tag. Every reader asks here, so they agree on what the tag means.

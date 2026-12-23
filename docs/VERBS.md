@@ -33,7 +33,8 @@ field-map record is read through `own` only.
 | parse | `parseTagClasses` | The `@tagClass(key: value)` annotations in a `///` doc comment, grouped by tag class. |
 | read | `jsonTagOf` | What a Json column's `@json` tag says it holds: its type, or the column that decides it; null without the tag. |
 | parse | `parseJsonType` | The type a name such as `String[]` stands for. |
-| check | `isJsonTypeName` | Whether a name is a type JSON holds: `String`, or `String[]`. |
+| format | `formatJsonType` | A type's name, as `parseJsonType` reads it. |
+| narrow | `isJsonTypeName` | Whether a name is a type JSON holds: `String`, or `String[]`. |
 | convert | `fieldMapFromJsonSchema` | A field map read from a JSON Schema (zod's `z.toJSONSchema`, or an OpenAPI component schema with its `document`). |
 | write | `fieldMapModuleSource` | The text of a module holding a field map `as const satisfies FieldMap`, its type, and extra exports. |
 | key | `separatedKey` | One composite map/set key from schema name parts (resources, actions, fields, paths), nullish parts as `''` (using `KEY_SEPARATOR`). |

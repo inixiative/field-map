@@ -15,6 +15,7 @@ export {
   type JsonSchemaNode,
 } from './jsonSchema';
 export {
+  formatJsonType,
   isJsonTypeName,
   type JsonScalarType,
   type JsonTag,
