@@ -47,7 +47,7 @@ const parsePayload = (body: string): Record<string, AnnoValue> => {
  * The text is the content of one or more `///` lines (joined). Any number of tag
  * classes may appear; later keys within the same tag class win. Returns
  * `undefined` when no tag class is present, so callers can omit the field. A `@json` or `@jsonArray`
- * that isn't written in one of its forms throws.
+ * whose text would be misread throws; `jsonTagOf` checks what it says.
  *
  * @example
  * parseTagClasses('@tree(parent: true) @order(by: position, dir: asc)')
