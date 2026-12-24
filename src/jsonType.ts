@@ -7,26 +7,36 @@ const JSON_SCALAR_TYPES = ['String', 'Boolean', 'Int', 'Float', 'DateTime'] as c
 
 export type JsonScalarType = (typeof JSON_SCALAR_TYPES)[number];
 
-/** A type's name: `String`, or `String[]` for a list. */
-export type JsonTypeName = JsonScalarType | `${JsonScalarType}[]`;
+/** A type's name: `String`, or `String[]` for a list. `String?` may be null, and `String?[]` is a list
+ *  whose items may be. */
+export type JsonTypeName = `${JsonScalarType}${'' | '?'}${'' | '[]'}`;
 
-/** What a Json value holds: one value, or a list of them. */
-export type JsonType = { readonly type: JsonScalarType; readonly isList: boolean };
+/** What a Json value holds: one value, or a list of them. `isNullable` says whether a value may be
+ *  null: the one value, or an item of the list. */
+export type JsonType = {
+  readonly type: JsonScalarType;
+  readonly isList: boolean;
+  readonly isNullable: boolean;
+};
 
 /** What a Json column's tag says. With `typeBy`, that column of the same model decides each row's
  *  type, and `isList` says whether every row is a list: the type is then the items'. */
 export type JsonTag = JsonType | { readonly typeBy: string; readonly isList: boolean };
 
 const LIST = '[]';
+const NULLABLE = '?';
 const JSON_TAG = /(?<!\w)@json(?:Array)?\b/g;
 const WELL_FORMED_TAG = /(?<!\w)@json(?:Array)?\(\s*(?:type|typeBy)\s*:\s*[^\s,()"]+\s*\)/g;
 const TAG_FORMS =
   'write @json(typeBy: column), @jsonArray(type: String) or @jsonArray(typeBy: column)';
 
-const scalarName = (name: string): string =>
-  name.endsWith(LIST) ? name.slice(0, -LIST.length) : name;
+const withoutEnd = (name: string, end: string): string =>
+  name.endsWith(end) ? name.slice(0, -end.length) : name;
 
-/** Whether a name is a type JSON holds: `String`, or `String[]`. */
+const valueName = (name: string): string => withoutEnd(name, LIST);
+const scalarName = (name: string): string => withoutEnd(valueName(name), NULLABLE);
+
+/** Whether a name is a type JSON holds: `String`, `String[]`, or either with a `?`. */
 export const isJsonTypeName = (name: unknown): name is JsonTypeName =>
   typeof name === 'string' && (JSON_SCALAR_TYPES as readonly string[]).includes(scalarName(name));
 
@@ -35,14 +45,18 @@ export const isJsonTypeName = (name: unknown): name is JsonTypeName =>
 export const parseJsonType = (name: string, isList = false): JsonType => {
   if (!isJsonTypeName(name) || (isList && name.endsWith(LIST)))
     throw new Error(
-      `'${name}' is not a type ${isList ? 'a list in JSON' : 'JSON'} holds: use ${JSON_SCALAR_TYPES.join(', ')}${isList ? '' : ", or a list of one ('String[]')"}`,
+      `'${name}' is not a type ${isList ? 'a list in JSON' : 'JSON'} holds: use ${JSON_SCALAR_TYPES.join(', ')}${isList ? '' : ", or a list of one ('String[]')"}, with '?' where a value may be null ('String?')`,
     );
-  return { type: scalarName(name) as JsonScalarType, isList: isList || name.endsWith(LIST) };
+  return {
+    type: scalarName(name) as JsonScalarType,
+    isList: isList || name.endsWith(LIST),
+    isNullable: valueName(name).endsWith(NULLABLE),
+  };
 };
 
 /** The name `parseJsonType` reads as this type. */
-export const formatJsonType = ({ type, isList }: JsonType): JsonTypeName =>
-  isList ? `${type}${LIST}` : type;
+export const formatJsonType = ({ type, isList, isNullable }: JsonType): JsonTypeName =>
+  `${type}${isNullable ? NULLABLE : ''}${isList ? LIST : ''}`;
 
 /**
  * What a column's `@json(typeBy: key)`, `@jsonArray(type: String)` or `@jsonArray(typeBy: key)` says
