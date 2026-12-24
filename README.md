@@ -174,11 +174,12 @@ model CustomFieldValue {
 | `@jsonArray(typeBy: key)` | A list. The `key` column decides of what. |
 
 - **Types:** `String`, `Boolean`, `Int`, `Float` and `DateTime`. JSON keeps a date as text.
+- **`?` says a value may be null:** `Int?` is one value, `Int?[]` a list whose items may be null, and `@jsonArray(type: Int?)` the same list in a tag.
 - **What each key means** is the app's to say, as a type's name: `{ topics: 'String[]', seats: 'Int' }` for `@json`, and the items' type, `{ topics: 'String' }`, for `@jsonArray`.
 - **`typeBy`** names a String or enum column of the same model.
 - A Json column that holds anything else stays untagged.
 
-`jsonTagOf(field)` returns `{ type: 'String', isList: true }`, `{ typeBy: 'key', isList: false }`, or `null` without a tag. `parseJsonType('String[]')` reads one name; for a `@jsonArray` column, `parseJsonType('String', true)` reads the items'. A tag in any other form, or on anything but a Json column, stops the map from being generated.
+`jsonTagOf(field)` returns `{ type: 'String', isList: true, isNullable: false }`, `{ typeBy: 'key', isList: false }`, or `null` without a tag. `parseJsonType('String[]')` reads one name; for a `@jsonArray` column, `parseJsonType('String', true)` reads the items'. A tag in any other form, or on anything but a Json column, stops the map from being generated.
 
 ## Compile-time model and path types
 

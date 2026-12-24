@@ -1,3 +1,12 @@
+## 0.4.1 — a Json value that may be null
+
+A type's name takes a `?`: `Int?` may be null, and `Int?[]` is a list whose items may be. It works on
+every type, in `@jsonArray(type: Int?)` and in the names an app gives per key for `typeBy`.
+`JsonType` has a new `isNullable`.
+
+Why: `contains: null` on a list means "has a null item" only where an item may be null. Anywhere else
+a null in a rule is a value nobody gave.
+
 ## 0.4.0 — what a Json column holds
 
 `/// @jsonArray(type: String)` says every row of a Json column holds a list of `String`.

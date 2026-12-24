@@ -28,7 +28,11 @@ const tagOn = (tag: string) => jsonTagOf(settingWith(tag).models.Setting?.fields
 
 describe('@json and @jsonArray: what a Json column holds', () => {
   test('a list of one type, or the column that decides the type', () => {
-    expect(tagOn('@jsonArray(type: String)')).toEqual({ type: 'String', isList: true });
+    expect(tagOn('@jsonArray(type: String)')).toEqual({
+      type: 'String',
+      isList: true,
+      isNullable: false,
+    });
     expect(tagOn('@jsonArray(typeBy: key)')).toEqual({ typeBy: 'key', isList: true });
     expect(tagOn('@json(typeBy: key)')).toEqual({ typeBy: 'key', isList: false });
     expect(tagOn('What it holds. @json( typeBy : key ) @search(fuzzy: true)')).toEqual({
@@ -86,15 +90,37 @@ describe('@json and @jsonArray: what a Json column holds', () => {
     expect(parseTagClasses('@order(by: title)')).toEqual({ order: { by: 'title' } });
   });
 
+  test('a ? says a value may be null, on every type', () => {
+    for (const type of ['String', 'Boolean', 'Int', 'Float', 'DateTime'] as const) {
+      const items = { type, isList: true, isNullable: true };
+      expect(tagOn(`@jsonArray(type: ${type}?)`)).toEqual(items);
+      expect(parseJsonType(`${type}?[]`)).toEqual(items);
+      expect(parseJsonType(`${type}?`, true)).toEqual(items);
+      expect(parseJsonType(`${type}?`)).toEqual({ ...items, isList: false });
+    }
+    expect(['Int??', '?', 'Int[]?', '?Int', 'Int ?'].map(isJsonTypeName)).toEqual(
+      Array(5).fill(false),
+    );
+    expect(() => settingWith('@jsonArray(type: String[]?)')).toThrow('is not a type');
+  });
+
   test('parseJsonType reads the names an app gives per key', () => {
-    expect(parseJsonType('DateTime')).toEqual({ type: 'DateTime', isList: false });
-    expect(parseJsonType('Boolean', true)).toEqual({ type: 'Boolean', isList: true });
+    expect(parseJsonType('DateTime')).toEqual({
+      type: 'DateTime',
+      isList: false,
+      isNullable: false,
+    });
+    expect(parseJsonType('Boolean', true)).toEqual({
+      type: 'Boolean',
+      isList: true,
+      isNullable: false,
+    });
     expect(['Int', 'Int[]', 'Int[][]', '[]', 'Json', 'toString', null].map(isJsonTypeName)).toEqual(
       [true, true, false, false, false, false, false],
     );
     expect(() => parseJsonType('Json')).toThrow('is not a type JSON holds');
     expect(() => parseJsonType('Int[]', true)).toThrow('is not a type a list in JSON holds');
-    for (const name of ['Int', 'String[]'])
+    for (const name of ['Int', 'String[]', 'Int?', 'String?[]'])
       expect(formatJsonType(parseJsonType(name))).toBe(name as never);
   });
 });
