@@ -152,7 +152,7 @@ parseTagClasses('@permissions(down: [user]) @order(by: title, limit: 20)');
 
 ### What a Json column holds: `@json`
 
-`Json` says nothing about what is inside, so a reader has to allow for anything: "contains 'Payroll'" has to look for text and for a list member, and the second half of that can't use an index. A tag settles it:
+`Json` says nothing about what is inside, so a reader has to allow for anything: "contains 'Payroll'" has to look for text and for a list member, and an index on the list can't answer both. A tag settles it:
 
 ```prisma
 model Setting {

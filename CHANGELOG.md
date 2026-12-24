@@ -6,8 +6,8 @@ column that decides it. `jsonTagOf(field)` reads the tag. `parseJsonType(name)` 
 malformed tag. `ScalarPath` allows no sub-path into a column whose type is declared. New types:
 `JsonTag`, `JsonType`, `JsonTypeName`, `JsonScalarType`.
 
-Why: a rule on a Json column had to look for text and for a list member at once, which no index
-serves. The tag lives here, not in json-rules, so that every library reading the map gets one answer.
+Why: a rule on a Json column had to look for text and for a list member at once, and an index on
+the list can't answer both. The tag lives here, not in json-rules, so that every library reading the map gets one answer.
 
 ## 0.3.0 — index type and operator classes
 
