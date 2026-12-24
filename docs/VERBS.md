@@ -31,8 +31,8 @@ field-map record is read through `own` only.
 | check | `hasToOneRelation` | Whether a model declares a to-one relation with this name. |
 | narrow | `isScalarType` | Whether a type name is one of `SCALAR_TYPES`. |
 | parse | `parseTagClasses` | The `@tagClass(key: value)` annotations in a `///` doc comment, grouped by tag class. |
-| read | `jsonTagOf` | What a Json column's `@json` tag says it holds: its type, or the column that decides it; null without the tag. |
-| parse | `parseJsonType` | The type a name such as `String[]` stands for. |
+| read | `jsonTagOf` | What a Json column's `@json` or `@jsonArray` tag says it holds: its type, or the column that decides it; null without a tag. |
+| parse | `parseJsonType` | The type a name such as `String[]` stands for, or the items' type in a column of lists. |
 | format | `formatJsonType` | A type's name, as `parseJsonType` reads it. |
 | narrow | `isJsonTypeName` | Whether a name is a type JSON holds: `String`, or `String[]`. |
 | convert | `fieldMapFromJsonSchema` | A field map read from a JSON Schema (zod's `z.toJSONSchema`, or an OpenAPI component schema with its `document`). |

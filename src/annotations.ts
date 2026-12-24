@@ -1,3 +1,4 @@
+import { assertJsonTagText } from './jsonType';
 import type { Annotations, AnnoValue } from './types';
 
 // Coerce a raw value token into an AnnoValue.
@@ -45,7 +46,8 @@ const parsePayload = (body: string): Record<string, AnnoValue> => {
  *
  * The text is the content of one or more `///` lines (joined). Any number of tag
  * classes may appear; later keys within the same tag class win. Returns
- * `undefined` when no tag class is present, so callers can omit the field.
+ * `undefined` when no tag class is present, so callers can omit the field. A `@json` or `@jsonArray`
+ * that isn't written in one of its forms throws.
  *
  * @example
  * parseTagClasses('@tree(parent: true) @order(by: position, dir: asc)')
@@ -54,6 +56,7 @@ const parsePayload = (body: string): Record<string, AnnoValue> => {
 export const parseTagClasses = (text: string): Annotations | undefined => {
   const result: Record<string, Annotations[string]> = {};
   let found = false;
+  assertJsonTagText(text);
 
   for (const match of text.matchAll(/@(\w+)\(([^)]*)\)/g)) {
     found = true;

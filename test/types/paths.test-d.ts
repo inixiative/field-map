@@ -50,7 +50,7 @@ type TaggedMap = {
           kind: 'scalar';
           type: 'Json';
           isList: false;
-          annotations: { json: { type: 'String[]' } };
+          annotations: { jsonArray: { type: 'String' } };
         };
         value: {
           kind: 'scalar';

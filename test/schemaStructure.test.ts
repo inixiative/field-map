@@ -151,7 +151,13 @@ model Post {
       ],
       [
         '@@index([email(ops: raw("gin_trgm_ops"))], where: { type: null, kind: "a, b" }, type: Gin)',
-        { kind: 'index', fields: ['email'], type: 'Gin', ops: { email: 'gin_trgm_ops' } },
+        {
+          kind: 'index',
+          fields: ['email'],
+          type: 'Gin',
+          ops: { email: 'gin_trgm_ops' },
+          where: '{ type: null, kind: "a, b" }',
+        },
       ],
       [
         '@@index([email], map: "by type: Hash")',
@@ -159,13 +165,22 @@ model Post {
       ],
       [
         `@@index(where: raw("tags[1] = 'x'"), fields: [email(ops: raw("gin_trgm_ops"))], type: Gin)`,
-        { kind: 'index', fields: ['email'], type: 'Gin', ops: { email: 'gin_trgm_ops' } },
+        {
+          kind: 'index',
+          fields: ['email'],
+          type: 'Gin',
+          ops: { email: 'gin_trgm_ops' },
+          where: "tags[1] = 'x'",
+        },
       ],
       [
         '@@index(map: "idx[1]", fields: [email])',
         { kind: 'index', fields: ['email'], name: 'idx[1]' },
       ],
-      ['@@unique([email], where: { name: "x" })', { kind: 'unique', fields: ['email'] }],
+      [
+        '@@unique([email], where: { name: "x" })',
+        { kind: 'unique', fields: ['email'], where: '{ name: "x" }' },
+      ],
     ];
     for (const [line, expected] of cases) {
       const schema = `model M {\n  id String @id\n  ${line}\n}\n`;
