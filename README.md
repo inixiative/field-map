@@ -108,7 +108,7 @@ export const unsupportedColumns = { Document: ['search'] } as const;
 
 - **Models, columns, enums, and relations:** Every field is a `ScalarField` (`kind: 'scalar'`, `type` in `SCALAR_TYPES`: `String`, `Boolean`, `Int`, `BigInt`, `Float`, `Decimal`, `DateTime`, `Json`, `Bytes`), `EnumField` (`kind: 'enum'`), or `RelationField` (`kind: 'object'`). Forward relations carry `fromFields` and `toFields`; back-relations carry empty arrays. `relationName` is Prisma's relation name, shared by both ends of a relation.
 - **Defaults and annotations:** `default` is `{ kind: 'literal', value }` for a constant default or `{ kind: 'generated', expression }` for expressions such as `now()`, `uuid()`, or `autoincrement()`. `annotations` holds key-value bags parsed from `/// @tagClass(key: value)` doc comments directly above a model, field, or index (details in [Custom annotations](#custom-annotations)).
-- **Indexes:** each `@@index`, `@@unique`, `@@id` and `@@fulltext` is an `IndexEntry` with its `kind`, its columns as `fields` in declared order, and its `name:`/`map:` as `name`. An explicit `type:` (`Gin`, `Gist`, …) is `type`, and a column's operator class is in `ops`, keyed by field: `@@index([email(ops: raw("gin_trgm_ops"))], type: Gin)` gives `{ kind: 'index', fields: ['email'], type: 'Gin', ops: { email: 'gin_trgm_ops' } }`. Sort order and length are not recorded.
+- **Indexes:** each `@@index`, `@@unique`, `@@id` and `@@fulltext` is an `IndexEntry` with its `kind`, its columns as `fields` in declared order, and its `name:`/`map:` as `name`. An explicit `type:` (`Gin`, `Gist`, …) is `type`, and a column's operator class is in `ops`, keyed by field: `@@index([email(ops: raw("gin_trgm_ops"))], type: Gin)` gives `{ kind: 'index', fields: ['email'], type: 'Gin', ops: { email: 'gin_trgm_ops' } }`. A partial index's `where:` is `where`: `raw("…")` unwrapped, or Prisma's object as written. Sort order and length are not recorded.
 - **Physical DB names:** `@@map` becomes `ModelEntry.dbName` (`null` when unmapped). Column `@map` becomes `dbName` and enum member `@map` becomes sparse `valueDbNames`, both absent when unmapped. Native type attributes like `@db.Text` are not emitted.
 - **Deterministic diffs and omitted fields:** Models, fields, each top-level `enums` entry's members, and `unsupportedColumns` are sorted alphabetically (each enum field's `values` keep declaration order), so regenerating without schema changes produces no diff. `@ignore` fields and `@@ignore` models are omitted, matching the Prisma client. `Unsupported(...)` columns move out of `fields` into `unsupportedColumns` for raw SQL builders.
 - **Readonly types:** Every exported shape is `readonly`, so `as const satisfies FieldMap` needs no cast; `FieldMapDraft` is the writable form for building a map in code. The Prisma readers always set `isRequired` and `isList`, plus `isUnique` on scalar and enum fields, `isId` on scalar fields, `values` on enum fields, and `fromFields`/`toFields` on relations. `dbName`, `valueDbNames`, and `default` appear only when the schema declares them (in hand-written maps, any omitted optional flag means unknown).
@@ -148,7 +148,37 @@ parseTagClasses('@permissions(down: [user]) @order(by: title, limit: 20)');
 ```
 
 - **Value coercion:** `true` and `false` parse as booleans, numeric tokens as numbers, `"quoted"` or bare words as strings, and `[a, b]` as arrays. Multiple tag classes may share one line; later keys in the same tag class overwrite earlier ones.
-- **Binding rules:** A contiguous `///` block binds to the model, field, or index directly below it. A blank line or a plain `//` comment breaks the binding. Consumers decide what each tag class means.
+- **Binding rules:** A contiguous `///` block binds to the model, field, or index directly below it. A blank line or a plain `//` comment breaks the binding. Consumers decide what each tag class means, except `@json` and `@jsonArray`, below.
+
+### What a Json column holds: `@json` and `@jsonArray`
+
+`Json` says nothing about what is inside, so a reader has to allow for anything: "contains 'Payroll'" has to look for text and for a list member, and an index on the list can't answer both. A tag settles it:
+
+```prisma
+model CustomFieldValue {
+  id     String @id
+  key    String
+  /// @json(typeBy: key)
+  value  Json?
+  /// @jsonArray(type: String)
+  topics Json?
+  /// @jsonArray(typeBy: key)
+  picks  Json?
+}
+```
+
+| Tag | What each row holds |
+|---|---|
+| `@json(typeBy: key)` | One value or a list. The `key` column decides which, and of what. |
+| `@jsonArray(type: String)` | A list of `String`. |
+| `@jsonArray(typeBy: key)` | A list. The `key` column decides of what. |
+
+- **Types:** `String`, `Boolean`, `Int`, `Float` and `DateTime`. JSON keeps a date as text.
+- **What each key means** is the app's to say, as a type's name: `{ topics: 'String[]', seats: 'Int' }` for `@json`, and the items' type, `{ topics: 'String' }`, for `@jsonArray`.
+- **`typeBy`** names a String or enum column of the same model.
+- A Json column that holds anything else stays untagged.
+
+`jsonTagOf(field)` returns `{ type: 'String', isList: true }`, `{ typeBy: 'key', isList: false }`, or `null` without a tag. `parseJsonType('String[]')` reads one name; for a `@jsonArray` column, `parseJsonType('String', true)` reads the items'. A tag in any other form, or on anything but a Json column, stops the map from being generated.
 
 ## Compile-time model and path types
 

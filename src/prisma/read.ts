@@ -1,3 +1,4 @@
+import { assertJsonTag, assertNoJsonTag } from '../jsonType';
 import { own, putOwn } from '../own';
 import {
   type Annotations,
@@ -35,8 +36,8 @@ const byName = <T>(entries: [string, T][]): [string, T][] =>
 /**
  * The one finishing step of every Prisma reader: models and fields sorted by name, each enum's
  * members registered in `enums` (sorted), `Unsupported` columns moved out of the map into
- * `unsupportedColumns`, and any other scalar type the map doesn't know refused. `unsupported`
- * names the Unsupported columns when the raw models came from the client, which omits them.
+ * `unsupportedColumns`, and any other scalar type the map doesn't know, or a bad `@json` or `@jsonArray` tag, refused.
+ * `unsupported` names the Unsupported columns when the raw models came from the client, which omits them.
  */
 export const finishPrismaRead = (
   raw: RawModels,
@@ -71,12 +72,16 @@ export const finishPrismaRead = (
     putOwn(models, modelName, { ...(model as FieldMapDraft['models'][string]), fields });
   }
 
+  const map: FieldMap = { models, enums: Object.fromEntries(byName(Object.entries(enums))) };
+  for (const [modelName, model] of Object.entries(models)) {
+    for (const { annotations } of [model, ...(model.indexes ?? [])])
+      assertNoJsonTag(annotations, modelName);
+    for (const fieldName of Object.keys(model.fields)) assertJsonTag(map, modelName, fieldName);
+  }
+
   for (const list of Object.values(unsupportedColumns)) list.sort();
   return {
-    map: {
-      models,
-      enums: Object.fromEntries(byName(Object.entries(enums))),
-    },
+    map,
     unsupportedColumns: Object.fromEntries(byName(Object.entries(unsupportedColumns))),
   };
 };

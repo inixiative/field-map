@@ -14,6 +14,16 @@ export {
   type JsonSchema,
   type JsonSchemaNode,
 } from './jsonSchema';
+export {
+  formatJsonType,
+  isJsonTypeName,
+  type JsonScalarType,
+  type JsonTag,
+  type JsonType,
+  type JsonTypeName,
+  jsonTagOf,
+  parseJsonType,
+} from './jsonType';
 export { type FieldMapModuleOptions, fieldMapModuleSource } from './moduleSource';
 export { fieldOf, modelOf, own, ownEntry } from './own';
 export type {

@@ -38,13 +38,16 @@ const stringLiteral = (text: string): string | undefined => {
   return quoted ? decodeEscapes(quoted[1]) : undefined;
 };
 
-// A column's `ops:` value: `raw("…")` unwrapped, or a named class such as `JsonbPathOps`.
-const operatorClass = (value: string): string | undefined => {
-  if (/^\w+$/.test(value) && value !== 'raw') return value;
+// The text of a `raw("…")` value. Undefined for anything else.
+const rawText = (value: string): string | undefined => {
   if (!/^raw\s*\(/.test(value)) return undefined;
   const inner = balancedArgument(value, value.indexOf('('));
   return inner === undefined ? undefined : stringLiteral(inner);
 };
+
+// A column's `ops:` value: `raw("…")` unwrapped, or a named class such as `JsonbPathOps`.
+const operatorClass = (value: string): string | undefined =>
+  /^\w+$/.test(value) && value !== 'raw' ? value : rawText(value);
 
 // The arguments of an `@@index(…)`-style attribute, read at the top level only, so a `type:` or a
 // bracket inside a string, a `where:` or a column's modifiers is never taken for the index's own.
@@ -76,12 +79,14 @@ const parseIndexArguments = (kind: IndexKind, args: string): Omit<IndexEntry, 'a
 
   const name = stringLiteral(named.get('name') ?? '') ?? stringLiteral(named.get('map') ?? '');
   const type = named.get('type');
+  const where = named.get('where');
   return {
     kind,
     fields,
     ...(name !== undefined ? { name } : {}),
     ...(type && INDEX_TYPES.has(type) ? { type: type as IndexType } : {}),
     ...(Object.keys(ops).length ? { ops } : {}),
+    ...(where !== undefined ? { where: rawText(where) ?? where } : {}),
   };
 };
 

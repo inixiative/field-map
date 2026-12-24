@@ -1,3 +1,19 @@
+## 0.4.0 — what a Json column holds
+
+`/// @jsonArray(type: String)` says every row of a Json column holds a list of `String`.
+`/// @json(typeBy: key)` and `/// @jsonArray(typeBy: key)` name the column that decides the type: one
+value or a list, or always a list. `jsonTagOf(field)` reads the tag, `parseJsonType(name)` a type's
+name, `formatJsonType(type)` writes it and `isJsonTypeName(name)` checks it. A tag in any other form
+throws. `ScalarPath` allows no sub-path into a `@jsonArray` column. New types: `JsonTag`,
+`JsonType`, `JsonTypeName`, `JsonScalarType`.
+
+Why: a rule on a Json column had to look for text and for a list member at once, and an index on
+the list can't answer both. The tag lives here, not in json-rules, so that every library reading the
+map gets one answer. A single fixed type has no tag, because a plain column holds one better.
+
+An `IndexEntry` now carries a partial index's `where:` as `where`, so a check can tell an index over
+some rows from one over all of them.
+
 ## 0.3.0 — index type and operator classes
 
 An `IndexEntry` now carries an explicit `type:` (`BTree`, `Hash`, `Gist`, `Gin`, `SpGist`, `Brin`) as

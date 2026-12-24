@@ -31,6 +31,10 @@ field-map record is read through `own` only.
 | check | `hasToOneRelation` | Whether a model declares a to-one relation with this name. |
 | narrow | `isScalarType` | Whether a type name is one of `SCALAR_TYPES`. |
 | parse | `parseTagClasses` | The `@tagClass(key: value)` annotations in a `///` doc comment, grouped by tag class. |
+| read | `jsonTagOf` | What a Json column's `@json` or `@jsonArray` tag says it holds: its type, or the column that decides it; null without a tag. |
+| parse | `parseJsonType` | The type a name such as `String[]` stands for, or the items' type in a column of lists. |
+| format | `formatJsonType` | A type's name, as `parseJsonType` reads it. |
+| narrow | `isJsonTypeName` | Whether a name is a type JSON holds: `String`, or `String[]`. |
 | convert | `fieldMapFromJsonSchema` | A field map read from a JSON Schema (zod's `z.toJSONSchema`, or an OpenAPI component schema with its `document`). |
 | write | `fieldMapModuleSource` | The text of a module holding a field map `as const satisfies FieldMap`, its type, and extra exports. |
 | key | `separatedKey` | One composite map/set key from schema name parts (resources, actions, fields, paths), nullish parts as `''` (using `KEY_SEPARATOR`). |
@@ -39,7 +43,8 @@ field-map record is read through `own` only.
 Types: `FieldMap`, `FieldMapDraft` (and the generic `Draft`, the writable form of a readonly map type), `ModelEntry`, `FieldEntry`, `ScalarField`, `EnumField`,
 `RelationField`, `IndexEntry`, `IndexKind`, `IndexType`, `Annotations`, `AnnoValue`, `FieldDefault`,
 `FieldDefaultValue`, `DbIdentifier`, `DbValue`, `Identifier`, `RelationInfo`, `ScalarType`
-(and the consts `SCALAR_TYPES`, `KEY_SEPARATOR`), `JsonSchema`, `JsonSchemaNode`, `FieldMapFromJsonSchemaOptions`,
+(and the consts `SCALAR_TYPES`, `KEY_SEPARATOR`), `JsonTag`, `JsonType`, `JsonTypeName`,
+`JsonScalarType`, `JsonSchema`, `JsonSchemaNode`, `FieldMapFromJsonSchemaOptions`,
 `FieldMapModuleOptions`.
 
 Path types (compile time; over a map typed only as `FieldMap`, each is `string`): `ModelNameOf`,

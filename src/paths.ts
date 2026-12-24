@@ -58,8 +58,9 @@ export type IsToMany<Entry> = Entry extends { kind: 'object'; isList: true } ? t
 /**
  * The dotted paths from a model to a value its row can be read at: a scalar or enum field,
  * through any number of to-one relations up to `Depth`, and on into a Json column with any
- * sub-path (`meta.anything`), as a json-rules field rule reads them. A path never passes a to-many
- * relation, which reads no single row.
+ * sub-path (`meta.anything`), unless its `@jsonArray` says it holds plain values, as a
+ * json-rules field rule reads them. A path never passes a to-many relation, which reads no single
+ * row.
  */
 export type ScalarPath<M extends FieldMap, Model extends string, Depth extends number = 3> =
   Literal<keyof M['models']> extends true ? ScalarPathAt<M, Model, Depth> : string;
@@ -69,7 +70,9 @@ type ScalarPathAt<M extends FieldMap, Model extends string, Depth extends number
     kind: 'scalar';
     type: 'Json';
   }
-    ? F | `${F}.${string}`
+    ? FieldsOf<M, Model>[F] extends { annotations: { jsonArray: object } }
+      ? F
+      : F | `${F}.${string}`
     : FieldsOf<M, Model>[F] extends { kind: 'scalar' | 'enum' }
       ? F
       : FieldsOf<M, Model>[F] extends { kind: 'object'; isList: true }

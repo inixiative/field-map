@@ -41,6 +41,32 @@ const typo: ScalarPath<PrismaMap, 'OrganizationUser'> = 'organization.nmae';
 // @ts-expect-error a relation is not a value
 const bareRelation: ScalarPath<PrismaMap, 'OrganizationUser'> = 'organization';
 
+// A Json column's declared type has no sub-paths; one another column decides may.
+type TaggedMap = {
+  models: {
+    Setting: {
+      fields: {
+        topics: {
+          kind: 'scalar';
+          type: 'Json';
+          isList: false;
+          annotations: { jsonArray: { type: 'String' } };
+        };
+        value: {
+          kind: 'scalar';
+          type: 'Json';
+          isList: false;
+          annotations: { json: { typeBy: 'key' } };
+        };
+      };
+    };
+  };
+};
+const typedJson: ScalarPath<TaggedMap, 'Setting'> = 'topics';
+const keyedJson: ScalarPath<TaggedMap, 'Setting'> = 'value.anything';
+// @ts-expect-error a list of plain values has no sub-path
+const intoTypedJson: ScalarPath<TaggedMap, 'Setting'> = 'topics.anything';
+
 // Relation paths: what a relation, array or aggregate rule names.
 const toMany: RelationPath<PrismaMap, 'OrganizationUser'> = 'tokens';
 const toOne: RelationPath<PrismaMap, 'OrganizationUser'> = 'organization';
@@ -73,6 +99,9 @@ export const used = [
   pastToMany,
   typo,
   bareRelation,
+  typedJson,
+  keyedJson,
+  intoTypedJson,
   toMany,
   toOne,
   nested,
