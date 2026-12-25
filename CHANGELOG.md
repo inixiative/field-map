@@ -68,7 +68,7 @@ set it on every scalar and enum field. A key over several fields stays an `index
 `isId` field by field gets that wrong.
 
 Why: the template's factory contract test checks that every unique key a factory fills changes with
-the sequence (a faker-only default collides by chance; it held a Zealot production deploy). It
+the sequence (a faker-only default collides by chance; which can hold up a deploy). It
 needs every unique key of a model. The map recorded `@@unique` and not `@unique`, Prisma 7 ships no
 runtime data model to read instead, and each consumer was stitching the keys together itself.
 
