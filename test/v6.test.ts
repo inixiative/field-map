@@ -695,9 +695,9 @@ model Post {
 
 describe('parseSchemaText — enum-value @map', () => {
   const schema = `
-enum MissionTypeName {
-  SOCIAL_POST @map("Social Post")
-  SURVEY      @map("Survey")
+enum ShippingMethodName {
+  NEXT_DAY @map("Next Day")
+  PICKUP      @map("Pickup")
   UNMAPPED
 }
 
@@ -706,64 +706,64 @@ enum Role {
   USER
 }
 
-model BrandMissions {
+model Orders {
   id       Int             @id
-  typeName MissionTypeName
+  typeName ShippingMethodName
   role     Role
 }
 `;
 
   it('carries stored values for mapped members, sparsely', () => {
     const map = parseSchemaText(schema);
-    const field = map.BrandMissions.fields.typeName;
+    const field = map.Orders.fields.typeName;
 
     expect(field).toMatchObject({
       kind: 'enum',
-      type: 'MissionTypeName',
-      values: ['SOCIAL_POST', 'SURVEY', 'UNMAPPED'],
-      valueDbNames: { SOCIAL_POST: 'Social Post', SURVEY: 'Survey' },
+      type: 'ShippingMethodName',
+      values: ['NEXT_DAY', 'PICKUP', 'UNMAPPED'],
+      valueDbNames: { NEXT_DAY: 'Next Day', PICKUP: 'Pickup' },
     });
   });
 
   it('omits valueDbNames entirely when no member is mapped', () => {
     const map = parseSchemaText(schema);
-    expect(map.BrandMissions.fields.role).not.toHaveProperty('valueDbNames');
-    expect(map.BrandMissions.fields.role).toMatchObject({ values: ['ADMIN', 'USER'] });
+    expect(map.Orders.fields.role).not.toHaveProperty('valueDbNames');
+    expect(map.Orders.fields.role).toMatchObject({ values: ['ADMIN', 'USER'] });
   });
 
   it('keeps member names in `values` — the map does not rewrite the Prisma surface', () => {
     const map = modelsOf(schema);
-    const field = map.BrandMissions.fields.typeName as EnumField;
-    expect(field.values).not.toContain('Social Post');
+    const field = map.Orders.fields.typeName as EnumField;
+    expect(field.values).not.toContain('Next Day');
   });
 });
 
 describe('identifiers — resolving the DB surface', () => {
   it('resolves table, column and stored value, falling back to the Prisma name', () => {
     const map = modelsOf(`
-enum MissionTypeName {
-  SOCIAL_POST @map("Social Post")
+enum ShippingMethodName {
+  NEXT_DAY @map("Next Day")
   UNMAPPED
 }
 
-model BrandMissions {
+model Orders {
   id        Int             @id
   createdAt DateTime        @map("created_at")
-  typeName  MissionTypeName
+  typeName  ShippingMethodName
 }
 `);
-    const model = map.BrandMissions;
+    const model = map.Orders;
     const typeName = model.fields.typeName as EnumField;
 
     // widened to string: the brand is a compile-time device, asserted in brands.test.ts
-    const table: string = tableName(model, 'BrandMissions');
+    const table: string = tableName(model, 'Orders');
     const mapped: string = columnName(model.fields.createdAt as ScalarField, 'createdAt');
     const plain: string = columnName(model.fields.id as ScalarField, 'id');
 
-    expect(table).toBe('BrandMissions'); // no @@map
+    expect(table).toBe('Orders'); // no @@map
     expect(mapped).toBe('created_at');
     expect(plain).toBe('id'); // unmapped
-    expect(storedValue(typeName, 'SOCIAL_POST') as string).toBe('Social Post');
+    expect(storedValue(typeName, 'NEXT_DAY') as string).toBe('Next Day');
     expect(storedValue(typeName, 'UNMAPPED') as string).toBe('UNMAPPED'); // unmapped
   });
 });
