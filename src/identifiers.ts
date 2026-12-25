@@ -33,8 +33,8 @@ export const columnName = (field: ScalarField | EnumField, fieldName: string): D
 
 /**
  * Stored DB value for an enum member — the member's `@map` if present, else the
- * member name. `MissionTypeName.SOCIAL_POST @map("Social Post")` stores
- * `'Social Post'`, so comparing against `'SOCIAL_POST'` matches nothing.
+ * member name. `ShippingMethodName.NEXT_DAY @map("Next Day")` stores
+ * `'Next Day'`, so comparing against `'NEXT_DAY'` matches nothing.
  */
 export const storedValue = (field: EnumField, member: string): DbValue =>
   (field.valueDbNames?.[member] ?? member) as DbValue;

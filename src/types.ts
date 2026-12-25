@@ -16,7 +16,7 @@ export type DbIdentifier = string & { readonly [dbBrand]: 'identifier' };
 
 /**
  * A stored DB value for an enum member, resolved through `@map` on the member.
- * Branded for the same reason — `'SOCIAL_POST'` and `'Social Post'` are both
+ * Branded for the same reason — `'NEXT_DAY'` and `'Next Day'` are both
  * strings, and only one of them matches a row. Produced by `storedValue`.
  */
 export type DbValue = string & { readonly [dbBrand]: 'value' };
